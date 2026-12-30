@@ -212,10 +212,10 @@
   var FORMULIER_URL = 'https://formspree.io/f/xeaknezy';
   var FORMULIER_MAIL = 'info@restaurantmarcel.be';
   var FT = {
-    nl: { subj: 'Bericht via de website', bezig: 'Bezig met verzenden…', ok: 'Bedankt, uw bericht is verzonden. Wij antwoorden zo snel mogelijk.', fout: 'Uw bericht kon niet worden verzonden. Mail ons rechtstreeks op ', velden: 'Controleer de aangeduide velden. Naam, e-mail en bericht zijn verplicht.', mail: 'Uw mailprogramma opent met uw bericht. Gebeurt er niets? Mail ons dan rechtstreeks op ' },
-    en: { subj: 'Message via the website', bezig: 'Sending…', ok: 'Thank you, your message has been sent. We will reply as soon as possible.', fout: 'Your message could not be sent. Please e-mail us directly at ', velden: 'Please check the highlighted fields. Name, e-mail and message are required.', mail: 'Your mail program opens with your message. Nothing happening? Please e-mail us directly at ' },
-    fr: { subj: 'Message via le site web', bezig: 'Envoi en cours…', ok: 'Merci, votre message a été envoyé. Nous vous répondrons dès que possible.', fout: 'Votre message n’a pas pu être envoyé. Écrivez-nous directement à ', velden: 'Vérifiez les champs indiqués. Le nom, l’e-mail et le message sont obligatoires.', mail: 'Votre logiciel de messagerie s’ouvre avec votre message. Rien ne se passe ? Écrivez-nous directement à ' },
-    de: { subj: 'Nachricht über die Website', bezig: 'Wird gesendet…', ok: 'Vielen Dank, Ihre Nachricht wurde gesendet. Wir antworten so schnell wie möglich.', fout: 'Ihre Nachricht konnte nicht gesendet werden. Schreiben Sie uns direkt an ', velden: 'Bitte prüfen Sie die markierten Felder. Name, E-Mail und Nachricht sind Pflichtfelder.', mail: 'Ihr E-Mail-Programm öffnet sich mit Ihrer Nachricht. Passiert nichts? Schreiben Sie uns direkt an ' }
+    nl: { subj: 'Bericht via de website', bezig: 'Bezig met verzenden…', ok: 'Bedankt, uw bericht is verzonden. Wij antwoorden zo snel mogelijk.', fout: 'Uw bericht kon niet worden verzonden. Mail ons rechtstreeks op ', velden: 'Controleer de aangeduide velden. Alle velden met een * zijn verplicht.', mail: 'Uw mailprogramma opent met uw bericht. Gebeurt er niets? Mail ons dan rechtstreeks op ' },
+    en: { subj: 'Message via the website', bezig: 'Sending…', ok: 'Thank you, your message has been sent. We will reply as soon as possible.', fout: 'Your message could not be sent. Please e-mail us directly at ', velden: 'Please check the highlighted fields. All fields marked * are required.', mail: 'Your mail program opens with your message. Nothing happening? Please e-mail us directly at ' },
+    fr: { subj: 'Message via le site web', bezig: 'Envoi en cours…', ok: 'Merci, votre message a été envoyé. Nous vous répondrons dès que possible.', fout: 'Votre message n’a pas pu être envoyé. Écrivez-nous directement à ', velden: 'Vérifiez les champs indiqués. Tous les champs marqués d’un * sont obligatoires.', mail: 'Votre logiciel de messagerie s’ouvre avec votre message. Rien ne se passe ? Écrivez-nous directement à ' },
+    de: { subj: 'Nachricht über die Website', bezig: 'Wird gesendet…', ok: 'Vielen Dank, Ihre Nachricht wurde gesendet. Wir antworten so schnell wie möglich.', fout: 'Ihre Nachricht konnte nicht gesendet werden. Schreiben Sie uns direkt an ', velden: 'Bitte prüfen Sie die markierten Felder. Alle mit * markierten Felder sind Pflichtfelder.', mail: 'Ihr E-Mail-Programm öffnet sich mit Ihrer Nachricht. Passiert nichts? Schreiben Sie uns direkt an ' }
   };
   $all('form[id^="form-module-"]').forEach(function (f) {
     var T = FT[(d.documentElement.lang || 'nl').slice(0, 2)] || FT.nl;
@@ -247,11 +247,12 @@
       var ok = true, parts = [], naam = '', data = new FormData();
       var velden = $all('input, textarea, select', f).filter(function (el) { return el.type !== 'hidden' && el !== val && !el.closest('.val-date'); });
       velden.forEach(function (el) {
-        var v = (el.value || '').trim(), isMail = el.classList.contains('val-email');
-        var bad = (el.classList.contains('val-required') && !v) || (isMail && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
+        var v = (el.value || '').trim(), isMail = el.classList.contains('val-email'), isTel = el.classList.contains('val-tel');
+        var bad = (el.classList.contains('val-required') && !v) || (isMail && v && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))
+          || (isTel && v && (!/^\+?[\d\s().\/-]+$/.test(v) || v.replace(/\D/g, '').length < 8));
         el.classList.toggle('mr-invalid', bad);
         if (bad) ok = false;
-        if (/naam|name|nom/i.test(el.name)) naam = v;
+        if (!naam && /^(naam|name|nom)$/i.test(el.name)) naam = v;
         var label = el.name || el.placeholder;
         parts.push(label + ': ' + v);
         data.append(isMail ? 'email' : label, v);
